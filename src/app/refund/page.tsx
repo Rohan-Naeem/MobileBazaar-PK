@@ -1,0 +1,1 @@
+export default function Page() { return (<div><h1 className="text-2xl font-bold">Refund Policy</h1><p className="mt-3">MobileBazaar PK does not hold payments - buyers pay sellers directly, so refunds are agreed between buyer and seller. For COD orders, check the phone on delivery before paying. Report a dispute from your order page and admin will review it.</p></div>); }

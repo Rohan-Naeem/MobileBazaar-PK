@@ -1,0 +1,9 @@
+"use client";
+import { useState } from "react";
+import { supabase } from "@/lib/supabase";
+import Link from "next/link";
+export default function RegisterPage() {
+  const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [mobile, setMobile] = useState(""); const [password, setPassword] = useState(""); const [msg, setMsg] = useState("");
+  async function submit(e: React.FormEvent) { e.preventDefault(); if (!supabase) { setMsg("Supabase is not connected yet. See README."); return; } const { data, error } = await supabase.auth.signUp({ email, password }); if (error) { setMsg(error.message); return; } if (data.user) { await supabase.from("profiles").upsert({ id: data.user.id, full_name: name, mobile_number: mobile, role: "buyer" }); } setMsg("Account created. Check your email to verify."); }
+  return (<div className="max-w-md mx-auto bg-white p-6 rounded shadow"><h1 className="text-xl font-bold">Create a free account</h1><p className="text-sm mt-1">Needed to post an ad or contact a seller. Browsing needs no account.</p><form onSubmit={submit} className="space-y-3 mt-4"><input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className="w-full border rounded px-3 py-2" /><input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="w-full border rounded px-3 py-2" /><input required value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="Mobile number" className="w-full border rounded px-3 py-2" /><input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" className="w-full border rounded px-3 py-2" /><button className="w-full bg-brand-600 text-white py-2 rounded">Register</button></form>{msg && <p className="mt-3 text-sm">{msg}</p>}<p className="mt-3 text-sm">Already have an account? <Link href="/auth/login">Login</Link></p></div>);
+}
