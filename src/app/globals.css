@@ -1,5 +1,31 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-body { @apply bg-slate-50 text-slate-900; }
+
+/* Eye-friendly warm theme: soft cream background, warm dark text, no stark white. */
+body {
+  @apply text-slate-700;
+  background-color: #efe9dd;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { color: #26313d; }
 a { @apply text-brand-600; }
+
+/* Soften every white card/panel at once — warm off-white instead of pure white. */
+.bg-white { background-color: #fffdf7 !important; }
+.shadow, .shadow-sm { box-shadow: 0 1px 4px rgba(60, 50, 30, 0.08) !important; }
+
+/* Softer form fields, bigger and easier to read. */
+input, select, textarea {
+  background-color: #fffdf7 !important;
+  border-color: #d8cfbd !important;
+  color: #26313d;
+  border-radius: 0.65rem;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #08684f !important;
+  box-shadow: 0 0 0 3px rgba(8, 104, 79, 0.15);
+}
+button { border-radius: 0.65rem; }
