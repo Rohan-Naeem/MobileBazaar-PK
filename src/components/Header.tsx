@@ -8,14 +8,20 @@ export default function Header() {
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState("");
 
   useEffect(() => {
     async function load() {
       const { data: { user } } = await supabase.auth.getUser();
       setLoggedIn(Boolean(user));
-      if (!user) { setRole(null); return; }
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+      setEmail(user?.email || "");
+      if (!user) { setRole(null); setName(""); setAvatar(""); return; }
+      const { data: profile } = await supabase.from("profiles").select("role, full_name, avatar_url").eq("id", user.id).single();
       setRole(profile?.role || null);
+      setName(profile?.full_name || "");
+      setAvatar(profile?.avatar_url || user.user_metadata?.avatar_url || user.user_metadata?.picture || "");
     }
     load();
     const { data: listener } = supabase.auth.onAuthStateChange(() => load());
@@ -24,7 +30,7 @@ export default function Header() {
 
   async function logout() {
     await supabase.auth.signOut();
-    setLoggedIn(false); setRole(null);
+    setLoggedIn(false); setRole(null); setEmail(""); setName(""); setAvatar("");
     router.push("/"); router.refresh();
   }
 
@@ -42,7 +48,17 @@ export default function Header() {
         </nav>
         <div className="ml-auto flex gap-2 flex-wrap">
           {role === "admin" && <Link href="/admin" className="px-3 py-2 bg-white text-brand-700 font-semibold rounded">Admin Panel</Link>}
-          {loggedIn && role !== "admin" && <Link href="/dashboard" className="px-3 py-2 border border-white/40 text-white rounded">Dashboard</Link>}
+          {loggedIn && (
+            <Link href="/dashboard" className="flex items-center gap-2 px-2 py-1 rounded hover:bg-white/10" title={email}>
+              {avatar
+                ? <img src={avatar} alt="" className="w-9 h-9 rounded-full object-cover border border-white/50" />
+                : <span className="w-9 h-9 rounded-full bg-amber-500 text-slate-900 font-bold flex items-center justify-center">{(name || email || "U").trim().charAt(0).toUpperCase()}</span>}
+              <span className="hidden md:block leading-tight text-left">
+                <span className="block text-sm font-semibold text-white">{name || "My Account"}</span>
+                <span className="block text-xs text-white/80">{email}</span>
+              </span>
+            </Link>
+          )}
           {loggedIn
             ? <button onClick={logout} className="px-3 py-2 border border-white/40 text-white rounded">Logout</button>
             : <Link href="/auth/login" className="px-3 py-2 border border-white/40 text-white rounded">Login</Link>}

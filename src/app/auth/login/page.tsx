@@ -26,8 +26,9 @@ export default function LoginPage() {
         role = profile?.role || null;
         await supabase.from("login_events").insert({ user_id: user.id, email: user.email });
       }
-      setMsg(role === "admin" ? "Logged in. Opening admin panel..." : "Logged in. Opening your dashboard...");
-      router.push(role === "admin" ? "/admin" : "/dashboard");
+      setMsg("Logged in. Opening homepage...");
+      void role;
+      router.push("/");
       router.refresh();
     } finally { setBusy(false); }
   }
