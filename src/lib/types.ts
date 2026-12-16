@@ -18,6 +18,7 @@ export interface Listing {
   status: ListingStatus;
   created_at: string;
   seller_name?: string;
+  mobile_number?: string | null;
   battery_health?: number | null;
   phone_age_months?: number | null;
   charger_included?: boolean;
