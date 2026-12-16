@@ -1,1 +1,3 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Delivery Information - MobileBazaar PK", description: "Delivery options agreed directly between buyer and seller on MobileBazaar PK.", alternates: { canonical: "/delivery" } };
 export default function Page() { return (<div><h1 className="text-2xl font-bold">Delivery Policy</h1><p className="mt-3">Delivery is offered only where the seller enables it. Cash on Delivery is available where the seller offers it. Delivery charges are shown before you confirm an order. Seller-managed delivery is used until a courier integration is connected - no fake tracking is shown.</p></div>); }

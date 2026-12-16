@@ -1,1 +1,3 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Buying and Selling Safely - MobileBazaar PK", description: "Safety tips for buying and selling mobiles in Pakistan: meet in public, check IMEI and PTA status, and pay after checking the phone.", alternates: { canonical: "/safety" } };
 export default function Page() { return (<div><h1 className="text-2xl font-bold">Safety Guidelines</h1><p className="mt-3">Meet in a public place. Check PTA status and IMEI on the PTA DIRBS portal. Test the phone fully - display, camera, Face ID, fingerprint, charging. Never pay in advance to a stranger. Report suspicious sellers.</p></div>); }

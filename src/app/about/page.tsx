@@ -1,1 +1,3 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "About MobileBazaar PK", description: "About MobileBazaar PK, Pakistan marketplace for buying and selling new and used mobile phones with clear PTA status.", alternates: { canonical: "/about" } };
 export default function About() { return (<div><h1 className="text-2xl font-bold">About MobileBazaar PK</h1><p className="mt-2">MobileBazaar PK is a Pakistan marketplace for buying and selling new and used mobile phones. Free ads, clear PTA status on every listing, and verification steps so buyers can trust what they see. We do not hold payments - buyers pay sellers directly.</p></div>); }

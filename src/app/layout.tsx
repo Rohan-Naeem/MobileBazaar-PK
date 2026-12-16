@@ -3,9 +3,11 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mobilebazaar-zeta.vercel.app"),
   title: "MobileBazaar PK - Buy & Sell New and Used Mobiles in Pakistan",
   description: "Buy and sell new and used mobile phones across Pakistan. Free ads, PTA status on every listing, prices in PKR.",
-  openGraph: { title: "MobileBazaar PK", description: "Buy and sell mobiles in Pakistan", type: "website" }
+  alternates: { canonical: "/" },
+  openGraph: { title: "MobileBazaar PK", description: "Buy and sell mobiles in Pakistan", type: "website", url: "/", siteName: "MobileBazaar PK" }
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
