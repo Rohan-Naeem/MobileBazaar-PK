@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "MobileBazaar PK - Buy & Sell New and Used Mobiles in Pakistan",
   description: "Buy and sell new and used mobile phones across Pakistan. Free ads, PTA status on every listing, prices in PKR.",
   alternates: { canonical: "/" },
+  verification: { google: "F35rqbBVg6ENbyYrUl2NkJEeMcFJ85l4w1VI4RaCMEo" },
   openGraph: { title: "MobileBazaar PK", description: "Buy and sell mobiles in Pakistan", type: "website", url: "/", siteName: "MobileBazaar PK" }
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
