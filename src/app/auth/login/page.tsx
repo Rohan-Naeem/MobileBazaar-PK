@@ -24,6 +24,16 @@ export default function LoginPage() {
       if (user) {
         const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
         role = profile?.role || null;
+        if (!profile) {
+          await supabase.from("profiles").insert({
+            id: user.id,
+            full_name: user.user_metadata?.full_name || user.email?.split("@")[0] || "User",
+            email: user.email,
+            mobile_number: user.user_metadata?.mobile_number || null,
+            role: "buyer",
+          });
+          role = "buyer";
+        }
         await supabase.from("login_events").insert({ user_id: user.id, email: user.email });
       }
       setMsg("Logged in. Opening homepage...");

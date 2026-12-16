@@ -21,9 +21,9 @@ export default function RegisterPage() {
     if (busy) return; // one tap only — double taps trigger Supabase's 60-second email limit
     setBusy(true); setMsg("Creating your account...");
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name, mobile_number: mobile } } });
       if (error) { setMsg(friendlyError(error.message)); return; }
-      if (data.user) { await supabase.from("profiles").upsert({ id: data.user.id, full_name: name, mobile_number: mobile, role: "buyer" }); }
+      if (data.user) { await supabase.from("profiles").upsert({ id: data.user.id, full_name: name, email, mobile_number: mobile, role: "buyer" }); }
       setMsg("Account created. We sent a confirmation email to " + email + " — please click the link in it, then login. Check spam if you do not see it.");
     } finally { setBusy(false); }
   }

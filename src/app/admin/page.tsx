@@ -1,11 +1,73 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+
+type Profile = {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  mobile_number: string | null;
+  role: string | null;
+  created_at: string | null;
+};
+
 export default function AdminPage() {
-  const [logins, setLogins] = useState<any[]>([]); const [listings, setListings] = useState<any[]>([]); const [msg, setMsg] = useState("Checking admin access...");
-  useEffect(() => { if (!supabase) { setMsg("Supabase is not connected yet. See README."); return; } supabase.auth.getUser().then(async ({ data }) => { if (!data.user) { setMsg("Please login first."); return; } const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single(); if (profile?.role !== "admin") { setMsg("Admin only. Your account role is not admin."); return; } setMsg("Admin access confirmed."); const { data: l } = await supabase.from("login_events").select("*").order("created_at", { ascending: false }).limit(50); setLogins(l || []); const { data: ads } = await supabase.from("listings").select("id,title,status,seller_name,city").order("created_at", { ascending: false }).limit(50); setListings(ads || []); }); }, []);
-  async function setStatus(id: string, status: string) { const { error } = await supabase.from("listings").update({ status }).eq("id", id); if (error) { setMsg("Could not update: " + error.message); return; } setListings(listings.map((l) => l.id === id ? { ...l, status } : l)); setMsg(status === "published" ? "Ad approved and published." : "Ad rejected."); }
-  async function deleteListing(id: string) { if (!supabase || !confirm("Delete this listing?")) return; await supabase.from("listings").delete().eq("id", id); setListings(listings.filter((l) => l.id !== id)); }
-  async function deleteUser(userId: string) { if (!supabase || !confirm("Delete this account and all their listings? This cannot be undone.")) return; await supabase.from("listings").delete().eq("seller_id", userId); await supabase.from("profiles").delete().eq("id", userId); setMsg("Account deleted (listings removed). Note: the Supabase Auth user itself must also be deleted in Supabase Dashboard > Authentication."); }
-  return (<div><h1 className="text-2xl font-bold">Admin Panel</h1><p className="mt-2 bg-white p-4 rounded shadow">{msg}</p><h2 className="text-lg font-bold mt-6">Today&apos;s logins</h2>{logins.length === 0 ? <p className="text-sm">No login events recorded yet.</p> : <ul className="text-sm bg-white p-4 rounded shadow space-y-1">{logins.map((l) => <li key={l.id}>{l.created_at} - {l.email || l.user_id}</li>)}</ul>}<h2 className="text-lg font-bold mt-6">All listings</h2>{listings.map((l) => (<div key={l.id} className="bg-white p-3 rounded shadow mt-2 flex justify-between"><span>{l.title} - {l.city} - {l.status}</span><span className="flex gap-2">{l.status === "pending" && <><button onClick={() => setStatus(l.id, "published")} className="text-green-700 font-semibold">Approve</button><button onClick={() => setStatus(l.id, "rejected")} className="text-amber-700">Reject</button></>}<button onClick={() => deleteListing(l.id)} className="text-red-600">Delete item</button></span></div>))}<p className="mt-4 text-sm">Delete account: use the user list in Supabase / profiles table - deleteUser() above removes the profile and all their listings. Admin actions are enforced by Row Level Security in the migration, not just by hiding buttons.</p></div>);
+  const [users, setUsers] = useState<Profile[]>([]);
+  const [msg, setMsg] = useState("Checking admin access...");
+
+  useEffect(() => {
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) { setMsg("Please login first."); return; }
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+      if (profile?.role !== "admin") { setMsg("Admin only. Your account role is not admin."); return; }
+      const { data: profiles, error } = await supabase
+        .from("profiles")
+        .select("id, full_name, email, mobile_number, role, created_at")
+        .order("created_at", { ascending: false });
+      if (error) { setMsg("Could not load accounts: " + error.message); return; }
+      setUsers((profiles as Profile[]) || []);
+      setMsg("Admin access confirmed.");
+    });
+  }, []);
+
+  const today = new Date().toDateString();
+  const todayCount = users.filter((u) => u.created_at && new Date(u.created_at).toDateString() === today).length;
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold">Admin Panel</h1>
+      <p className="mt-2 bg-white p-4 rounded shadow">{msg}</p>
+
+      <div className="grid sm:grid-cols-2 gap-4 mt-6">
+        <div className="bg-white p-6 rounded shadow text-center">
+          <p className="text-sm text-slate-600">Total accounts created</p>
+          <p className="text-4xl font-bold text-brand-700 mt-2">{users.length}</p>
+        </div>
+        <div className="bg-white p-6 rounded shadow text-center">
+          <p className="text-sm text-slate-600">New accounts today</p>
+          <p className="text-4xl font-bold text-brand-700 mt-2">{todayCount}</p>
+        </div>
+      </div>
+
+      <h2 className="text-lg font-bold mt-8">Enrolled users</h2>
+      {users.length === 0 ? (
+        <p className="text-sm mt-2">No accounts yet.</p>
+      ) : (
+        <div className="mt-3 space-y-2">
+          {users.map((u) => (
+            <div key={u.id} className="bg-white p-4 rounded shadow flex flex-wrap gap-2 items-center justify-between">
+              <div>
+                <p className="font-semibold">{u.full_name || "No name"}</p>
+                <p className="text-sm text-slate-600">{u.email || "No email"}{u.mobile_number ? ` | ${u.mobile_number}` : ""}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-semibold">{u.role || "buyer"}</p>
+                <p className="text-xs text-slate-500">{u.created_at ? new Date(u.created_at).toLocaleString("en-PK") : ""}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
