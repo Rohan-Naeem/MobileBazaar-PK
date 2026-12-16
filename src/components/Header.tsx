@@ -53,9 +53,9 @@ export default function Header() {
               {avatar
                 ? <img src={avatar} alt="" className="w-9 h-9 rounded-full object-cover border border-white/50" />
                 : <span className="w-9 h-9 rounded-full bg-amber-500 text-slate-900 font-bold flex items-center justify-center">{(name || email || "U").trim().charAt(0).toUpperCase()}</span>}
-              <span className="hidden md:block leading-tight text-left">
-                <span className="block text-sm font-semibold text-white">{name || "My Account"}</span>
-                <span className="block text-xs text-white/80">{email}</span>
+              <span className="block max-w-[130px] sm:max-w-[220px] leading-tight text-left">
+                <span className="block truncate text-sm font-semibold text-white">{name || "My Account"}</span>
+                <span className="block truncate text-xs text-white/80">{email}</span>
               </span>
             </Link>
           )}
